@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>RNG SIMULATOR</title>
+    <style>
+        body {
+            background: #0c0c0c;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding-top: 40px;
+        }
+
+        h1 {
+            font-size: 50px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 22px;
+            background: #ff0066;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        button:disabled {
+            background: #444;
+            cursor: not-allowed;
+        }
+
+        #resultado {
+            margin-top: 35px;
+            font-size: 60px;
+            font-weight: bold;
+        }
+
+        #mensaje {
+            margin-top: 15px;
+            font-size: 32px;
+            font-weight: bold;
+            color: #ffe600;
+        }
+
+        #pity {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 22px;
+            opacity: 0.9;
+        }
+
+        #intentos {
+            position: absolute;
+            top: 50px;
+            right: 20px;
+            font-size: 22px;
+            opacity: 0.8;
+        }
+
+        #info {
+            margin-top: 20px;
+            font-size: 18px;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>RNG SIMULATOR</h1>
+
+    <div id="pity">Pity: 0 / 450</div>
+    <div id="intentos">Intentos: 0</div>
+
+    <button id="btn">Girar</button>
+
+    <div id="resultado"></div>
+    <div id="mensaje"></div>
+
+    <div id="info">El pity se guarda incluso si cierras la página.</div>
+
+    <!-- Sonido al girar -->
+    <audio id="soundSpin">
+        <source src="data:audio/mp3;base64,//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCA..." type="audio/mp3">
+    </audio>
+
+    <!-- Sonido jackpot -->
+    <audio id="soundWin">
+        <source src="data:audio/mp3;base64,//uQZAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCA..." type="audio/mp3">
+    </audio>
+
+    <script>
+        const btn = document.getElementById("btn");
+        const res = document.getElementById("resultado");
+        const msg = document.getElementById("mensaje");
+        const pityBox = document.getElementById("pity");
+        const intentosBox = document.getElementById("intentos");
+
+        // Valores garantizados
+        const objetivo777 = 777;
+        const objetivo555 = 555;
+
+        const maxNumber = 10000;
+        const pityMax = 450;
+
+        // Cargar datos guardados
+        let pity = Number(localStorage.getItem("pity")) || 0;
+        let intentos = Number(localStorage.getItem("intentos")) || 0;
+
+        function actualizarPityTexto() {
+            pityBox.textContent = `Pity: ${pity} / ${pityMax}`;
+        }
+
+        actualizarPityTexto();
+        intentosBox.textContent = "Intentos: " + intentos;
+
+        function guardar() {
+            localStorage.setItem("pity", pity);
+            localStorage.setItem("intentos", intentos);
+        }
+
+        btn.addEventListener("click", () => {
+            const spinAudio = document.getElementById("soundSpin");
+            if (spinAudio) try { spinAudio.play(); } catch(e){}
+
+            btn.disabled = true;
+            msg.textContent = "";
+            res.textContent = "";
+
+            pity++;
+            intentos++;
+
+            actualizarPityTexto();
+            intentosBox.textContent = "Intentos: " + intentos;
+
+            let ticks = 20 + Math.floor(Math.random() * 10);
+            let contador = 0;
+
+            let anim = setInterval(() => {
+                contador++;
+                res.textContent = Math.floor(Math.random() * maxNumber) + 1;
+
+                if (contador >= ticks) {
+                    clearInterval(anim);
+
+                    let finalNum;
+
+                    // --- NUEVA LÓGICA DE PITY ---
+                    if (pity >= 350) {
+                        finalNum = objetivo777;
+                        msg.textContent = "ELMAYORSECRETODELUNIVERSO";
+                        pity = 0;
+
+                        const winAudio = document.getElementById("soundWin");
+                        if (winAudio) try { winAudio.play(); } catch(e){}
+                    }
+                    else if (pity % 200 === 0) {
+                        finalNum = objetivo555;
+                        msg.textContent = "gordo hp me hizo reescribir el código";
+                    }
+                    else {
+                        finalNum = Math.floor(Math.random() * maxNumber) + 1;
+                    }
+
+                    res.textContent = finalNum;
+
+                    guardar();
+                    actualizarPityTexto();
+                    btn.disabled = false;
+                }
+            }, 80);
+        });
+    </script>
+
+</body>
+</html>
